@@ -1808,33 +1808,39 @@
     };
   </script>
 
-<!-- 午餐偵探護照返回入口 -->
+
+<!-- 午餐偵探統一返回護照 -->
 <style>
-#lunch-passport-return {position:fixed;left:12px;bottom:12px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:10px 15px;border:2px solid #27466b;border-radius:14px;background:#fff4d7;color:#203b60;font:800 15px/1.4 system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 0 #27466b}
+#lunch-passport-return {position:fixed;left:12px;bottom:12px;z-index:2147483000;display:inline-flex;align-items:center;padding:10px 15px;border:2px solid #27466b;border-radius:14px;background:#fff4d7;color:#203b60;font:800 15px/1.4 system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 0 #27466b}
 #lunch-passport-return:focus-visible {outline:3px solid #efab25;outline-offset:3px}
 @media(max-width:480px){#lunch-passport-return{font-size:13px;padding:8px 10px;left:8px;bottom:8px}}
 </style>
-<a id="lunch-passport-return" href="https://61272022h.github.io/guided-tour/?station=4&event=done">← 回到護照領章</a>
+<a id="lunch-passport-return" href="https://61272022h.github.io/guided-tour/">← 回到護照領章</a>
 <script>
 (() => {
+  const station = '4';
+  const params = new URLSearchParams(location.search);
+  const run = params.get('passportRun');
+  const snapshot = new URLSearchParams(location.hash.slice(1)).get('passport');
+  const hasRun = !!run && /^[a-f0-9]{32}$/.test(run);
+  const target = new URL('https://61272022h.github.io/guided-tour/');
+  if (hasRun) {
+    target.searchParams.set('station', station);
+    target.searchParams.set('event', 'done');
+    target.searchParams.set('passportRun', run);
+    if (snapshot && snapshot.length <= 8000) target.hash = new URLSearchParams({passport:snapshot}).toString();
+  }
   const link = document.getElementById('lunch-passport-return');
-  const run = new URLSearchParams(location.search).get('passportRun');
-  const target = new URL(link.href);
-  if (run && /^[a-f0-9]{32}$/.test(run)) target.searchParams.set('passportRun', run);
   link.href = target.href;
-  link.addEventListener('click', event => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (!run || !/^[a-f0-9]{32}$/.test(run)) return;
-    try {
-      const request = Date.now().toString(36) + Math.random().toString(36).slice(2);
-      localStorage.setItem('lunch_passport_return_v1_request_' + request,
-        JSON.stringify({run,station:'zone4',request}));
-    } catch (_) {}
-    // 原護照分頁會收到通知；瀏覽器若不允許關閉，則直接導向護照。
+  if (!hasRun) link.textContent = '開啟午餐偵探護照';
+  // 攔截舊版結算按鈕，統一使用同分頁的返回網址。
+  document.addEventListener('click', event => {
+    const anchor = event.target.closest('a');
+    if (!anchor || !['lunch-passport-return','passport-return-link','return-passport-link','passport-link'].includes(anchor.id)) return;
     event.preventDefault();
-    window.close();
-    setTimeout(() => { if (!window.closed) location.href = target.href; }, 250);
-  });
+    event.stopImmediatePropagation();
+    location.assign(target.href);
+  }, true);
 })();
 </script>
 
